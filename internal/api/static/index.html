@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管网投氯量计算服务 · ChlorineCalc</title>
+<style>
+:root{
+  --bg:#f4f7fa; --panel:#ffffff; --panel2:#f8fafc; --fg:#16233a; --muted:#5d6b82;
+  --line:#dde5ef; --accent:#0e7c86; --accent2:#12a5b4; --accent-soft:#e3f4f5;
+  --ok:#15803d; --ok-soft:#e7f6ec; --warn:#b45309; --warn-soft:#fdf1e2;
+  --bad:#dc2626; --bad-soft:#fdeaea; --chart1:#0e7c86; --chart2:#2563eb; --chart3:#7c3aed;
+  --chart4:#d97706; --chart5:#db2777; --shadow:0 1px 3px rgba(16,42,67,.08),0 6px 20px rgba(16,42,67,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1622; --panel:#162231; --panel2:#1b2a3c; --fg:#e6edf6; --muted:#93a4bd;
+    --line:#28384d; --accent:#2dd4bf; --accent2:#22d3ee; --accent-soft:#10313a;
+    --ok:#4ade80; --ok-soft:#12331f; --warn:#fbbf24; --warn-soft:#3a2c10;
+    --bad:#f87171; --bad-soft:#3d1a1a; --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    --chart1:#2dd4bf; --chart2:#60a5fa; --chart3:#a78bfa; --chart4:#fbbf24; --chart5:#f472b6;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 18px 60px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;flex:0 0 auto;box-shadow:var(--shadow)}
+h1{font-size:20px;margin:0;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.policy-badge{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;max-width:46%;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 .hint{font-weight:400;font-size:12px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+button.btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+button.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:10px 26px;font-size:14.5px}
+button.btn.primary:disabled{opacity:.6;cursor:wait;transform:none}
+button.btn.scen.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+input[type=file]{display:none}
+.file-label{cursor:pointer}
+details.editor{margin-top:12px}
+details.editor summary{cursor:pointer;color:var(--muted);font-size:12.5px;user-select:none}
+textarea#jsonInput{width:100%;height:180px;margin-top:8px;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.errbox{display:none;background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);padding:10px 14px;border-radius:10px;margin:12px 0;font-size:13px;white-space:pre-wrap}
+.banner{border-radius:14px;padding:14px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:flex-start;border:1px solid;font-weight:600}
+.banner.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok)}
+.banner.conflict{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 40%,transparent);color:var(--warn)}
+.banner.infeasible{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
+.banner .big{font-size:22px;line-height:1}
+.conflict-card{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:12px;padding:12px 16px;margin-top:10px}
+.conflict-card h3{margin:0 0 6px;font-size:13.5px;color:var(--warn)}
+.conflict-card p{margin:0 0 8px;font-size:13px;color:var(--fg)}
+.conflict-card ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .u{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .sub2{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi.good .v{color:var(--ok)} .kpi.warn .v{color:var(--warn)} .kpi.bad .v{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}.policy-badge{max-width:100%;margin-left:0}}
+.mapwrap{position:relative}
+svg.map{width:100%;height:auto;display:block;background:var(--panel2);border-radius:10px;touch-action:manipulation}
+.map .pipe{stroke:var(--line);stroke-linecap:round}
+.map .pipe.flow{stroke:var(--accent2);opacity:.55}
+.map .node{cursor:pointer;transition:r .12s,stroke-width .12s}
+.map .node.sel{stroke:var(--fg);stroke-width:2.5}
+.map text.lbl{font-size:15px;fill:var(--muted);pointer-events:none;font-weight:600}
+.map text.lbl.dose{fill:var(--accent);font-weight:800}
+.map .legend{font-size:12px;fill:var(--muted)}
+.maptip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .1s;max-width:240px;z-index:5;box-shadow:var(--shadow)}
+.chartbox{width:100%;overflow:hidden}
+svg.chart{width:100%;height:auto;display:block}
+.legend-row{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 0;font-size:12px;color:var(--muted)}
+.legend-row i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:11.5px;position:sticky;top:0;background:var(--panel)}
+tr:hover td{background:var(--panel2)}
+.tbl-scroll{overflow-x:auto;max-height:430px;overflow-y:auto;border-radius:10px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.bad{background:var(--bad-soft);color:var(--bad)}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.plan-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel2)}
+.plan-card h3{margin:0 0 2px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.plan-card .meta{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.hourcells{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.hc{position:relative;height:22px;border-radius:4px;background:var(--accent-soft);display:grid;place-items:center;font-size:9.5px;color:var(--fg);font-variant-numeric:tabular-nums;overflow:hidden}
+.hc b{position:relative;z-index:1;font-weight:600}
+.hc .bar{position:absolute;left:0;bottom:0;width:100%;background:linear-gradient(180deg,var(--accent2),var(--accent));opacity:.55;z-index:0}
+.constraint-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.con{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
+.con .ic{font-size:16px;line-height:1.2}
+.con .t{font-size:12.5px;font-weight:700}
+.con .d{font-size:11.5px;color:var(--muted)}
+.warnlist li{margin-bottom:4px;font-size:12.5px;color:var(--warn)}
+footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:24px;line-height:1.8}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+.nodeinfo{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.nodeinfo b{color:var(--fg)}
+.section-title{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.5c3.5 4.2 6 7.6 6 10.7a6 6 0 1 1-12 0C6 10.1 8.5 6.7 12 2.5z" fill="#fff" opacity=".95"/><path d="M9.2 13.6a2.8 2.8 0 0 0 2.8 2.8" stroke="#0e7c86" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1>管网投氯量计算服务</h1>
+      <div class="sub">Go 标准库实现 · 水力分配 → 温度/管材衰减 → 水龄与 THM 生成 → 分层约束优化 · 26 节点示例管网</div>
+    </div>
+    <div class="policy-badge" title="副产物与余氯冲突时的取舍策略">
+      <span>⚖️</span><span>决策策略：余氯安全优先，THM 次之，冲突时保余氯并告警</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>计算情景 <span class="hint">选择内置情景一键计算，或粘贴/上传自定义输入 JSON（格式见 GET /api/v1/example）</span></h2>
+    <div class="controls">
+      <button class="btn scen active" data-v="standard">① 标准示例（26节点）</button>
+      <button class="btn scen" data-v="stress">② 夏季高压情景</button>
+      <button class="btn scen" data-v="conflict">③ 冲突压力情景</button>
+      <label class="btn file-label" for="fileInput">📂 上传 JSON</label>
+      <input id="fileInput" type="file" accept=".json,application/json">
+      <button class="btn primary" id="runBtn">▶ 开始计算</button>
+      <span id="runStatus" class="sub"></span>
+    </div>
+    <details class="editor">
+      <summary>📝 查看 / 编辑当前请求 JSON（可改水质限值、衰减参数、投加点上限等）</summary>
+      <textarea id="jsonInput" spellcheck="false"></textarea>
+    </details>
+    <div class="errbox" id="errBox"></div>
+  </section>
+
+  <div id="results" class="hidden">
+    <div id="banner"></div>
+    <div id="conflicts"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>管网拓扑与末梢余氯分布 <span class="hint">点击节点查看 24h 曲线；颜色=该节点全天最低余氯</span></h2>
+        <div class="mapwrap">
+          <svg class="map" id="map" viewBox="0 0 1000 640" role="img" aria-label="管网地图"></svg>
+          <div class="maptip" id="mapTip"></div>
+        </div>
+        <div class="legend-row">
+          <span><i style="background:var(--bad)"></i>低于下限</span>
+          <span><i style="background:var(--warn)"></i>裕度&lt;0.05</span>
+          <span><i style="background:var(--ok)"></i>安全</span>
+          <span><i style="background:var(--accent)"></i>投氯点</span>
+          <span><i style="background:var(--line)"></i>普通管段（粗细≈管径，颜色深浅≈流量）</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>节点水质过程</h2>
+        <div class="nodeinfo" id="nodeInfo">点击地图中的节点</div>
+        <div class="section-title">游离余氯（mg/L）</div>
+        <div class="chartbox" id="resChart"></div>
+        <div class="section-title">三卤甲烷 THM 预测（μg/L）</div>
+        <div class="chartbox" id="thmChart"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>各投氯点 24 小时投加计划 <span class="hint">曲线单位 mg/L；卡片格子为逐小时投加浓度，颜色越深越高</span></h2>
+      <div class="chartbox" id="doseChart"></div>
+      <div class="legend-row" id="doseLegend"></div>
+      <div class="plan-grid" id="planGrid" style="margin-top:14px"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>末梢节点考核明细 <span class="hint">按最低余氯升序</span></h2>
+        <div class="tbl-scroll">
+          <table id="termTable">
+            <thead><tr><th class="l">节点</th><th>最低余氯</th><th>时刻</th><th>最高余氯</th><th>THM峰</th><th>水龄峰</th><th>下限裕度</th><th>味觉裕度</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <h2>约束满足与运行告警</h2>
+        <div class="constraint-list" id="constraints"></div>
+        <div class="section-title">水力 / 输入告警</div>
+        <ul class="warnlist" id="warnList"></ul>
+        <div class="section-title">优化过程</div>
+        <div class="nodeinfo" id="optInfo"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>完整结果 JSON</h2>
+      <details>
+        <summary style="cursor:pointer;color:var(--muted);font-size:12.5px">展开 / 复制 API 响应（含全部节点 24h 序列与管段流量）</summary>
+        <textarea id="resultJson" readonly style="width:100%;height:260px;margin-top:8px;font:11px/1.5 ui-monospace,monospace;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px"></textarea>
+      </details>
+    </section>
+  </div>
+
+  <footer>
+    模型为规划级工程近似：Hazen-Williams 水力分配 · 一阶氯衰减 k=k_b(T)+4K_w(T)/D · 拉格朗日水团 15min 子步传输 · THM 分段生成代理模型。<br>
+    参数可在输入 JSON 中按实测数据标定；服务不替代 EPANET 级校核与在线仪表闭环。 chlorinecalc · Go stdlib only
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+const PALETTE_VAR = ["--chart1","--chart2","--chart3","--chart4","--chart5"];
+const PALETTE_HEX = ["#0e7c86","#2563eb","#7c3aed","#d97706","#db2777"];
+function cv(name){ try{ const v=getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v||PALETTE_HEX[0]; }catch(e){ return PALETTE_HEX[0]; } }
+function paletteColor(i){ return cv(PALETTE_VAR[i%PALETTE_VAR.length]); }
+let currentVariant = "standard";
+let currentInput = null;
+let report = null;
+let selectedNode = null;
+let proj = null; // 坐标投影
+
+function showError(msg){
+  const b=$("#errBox"); b.textContent=msg; b.style.display="block";
+}
+function clearError(){ $("#errBox").style.display="none"; }
+
+async function loadScenario(v){
+  currentVariant=v;
+  $$(".btn.scen").forEach(b=>b.classList.toggle("active",b.dataset.v===v));
+  $("#runStatus").textContent="正在载入情景…";
+  try{
+    const r=await fetch("/api/v1/example?variant="+encodeURIComponent(v));
+    if(!r.ok) throw new Error("示例加载失败 "+r.status);
+    currentInput=await r.json();
+    $("#jsonInput").value=JSON.stringify(currentInput,null,2);
+    $("#runStatus").textContent="情景已载入，开始计算…";
+    await runCalculation();
+  }catch(e){ showError(e.message); $("#runStatus").textContent=""; }
+}
+
+async function runCalculation(){
+  clearError();
+  let inp;
+  try{ inp=JSON.parse($("#jsonInput").value); }
+  catch(e){ showError("请求 JSON 解析失败："+e.message); return; }
+  const btn=$("#runBtn"); btn.disabled=true;
+  $("#runStatus").innerHTML='<span class="spinner"></span>仿真与优化中（26 节点约 5–10 秒）…';
+  const t0=performance.now();
+  try{
+    const r=await fetch("/api/v1/calculate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(inp)});
+    const txt=await r.text();
+    let data; try{data=JSON.parse(txt);}catch{throw new Error("服务返回非 JSON："+txt.slice(0,300));}
+    if(!r.ok) throw new Error(data.error||("HTTP "+r.status));
+    report=data; currentInput=inp;
+    renderAll();
+    $("#runStatus").textContent="完成，用时 "+((performance.now()-t0)/1000).toFixed(1)+" s（服务端优化 "+(report.optimizer?report.optimizer.elapsed_ms/1000:0).toFixed(1)+" s）";
+  }catch(e){
+    showError("计算失败："+e.message);
+    $("#runStatus").textContent="计算失败";
+  }finally{ btn.disabled=false; }
+}
+
+$("#runBtn").addEventListener("click",runCalculation);
+$$(".btn.scen").forEach(b=>b.addEventListener("click",()=>loadScenario(b.dataset.v)));
+$("#fileInput").addEventListener("change",ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ $("#jsonInput").value=String(rd.result); currentVariant=null; $$(".btn.scen").forEach(b=>b.classList.remove("active")); clearError(); };
+  rd.readAsText(f);
+});
+// 初始载入标准示例并自动计算
+loadScenario("standard");
+
+/* ---------------- 渲染 ---------------- */
+function floorLimit(){ const c=report.constraints.find(c=>c.key==="residual_floor"); return c?c.limit:0.1; }
+function tasteLimit(){ const c=report.constraints.find(c=>c.key==="taste_ceiling"); return c?c.limit:0.6; }
+function thmLimit(){ const c=report.constraints.find(c=>c.key==="thm_limit"); return c?c.limit:80; }
+
+function nodeMinResidual(id){
+  const s=report.node_series[id]; if(!s) return null;
+  let m=Infinity; for(const h of s) m=Math.min(m,h.residual_min_mg_l); return m;
+}
+function nodeMaxResidual(id){
+  const s=report.node_series[id]; if(!s) return null;
+  let m=-Infinity; for(const h of s) m=Math.max(m,h.residual_max_mg_l); return m;
+}
+function nodeMaxTHM(id){
+  const s=report.node_series[id]; if(!s) return null;
+  let m=-Infinity; for(const h of s) m=Math.max(m,h.thm_max_ug_l); return m;
+}
+function resColor(id){
+  const mn=nodeMinResidual(id), f=floorLimit();
+  if(mn==null) return cv("--muted");
+  if(mn<f-1e-6) return cv("--bad");
+  if(mn<f+0.05) return cv("--warn");
+  return cv("--ok");
+}
+
+function renderAll(){
+  $("#results").classList.remove("hidden");
+  renderBanner(); renderKPIs(); renderMap(); renderDoseChart();
+  renderTerminals(); renderConstraints(); renderMisc();
+  $("#resultJson").value=JSON.stringify(report,null,2);
+  selectedNode = report.summary.min_residual_node || report.network.nodes[0].id;
+  renderNodeDetail();
+  $("#results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderBanner(){
+  const b=$("#banner");
+  const st=report.status;
+  const map={ok:["ok","✅ 计算完成：余氯带与 THM 限值均满足"],
+    conflict:["conflict","⚠️ 余氯安全已保障，但 THM 与限值冲突（按策略保余氯）"],
+    infeasible:["infeasible","⛔ 约束不可行：当前布局/上限无法保证末梢余氯"],
+    simulated:["ok","ℹ️ 已按给定方案完成仿真评估"]};
+  const [cls,txt]=map[st]||map.ok;
+  b.className="banner "+cls; b.innerHTML='<span class="big">'+(cls==="ok"?"✓":cls==="conflict"?"⚠":"⛔")+'</span><div><div>'+txt+'</div><div style="font-weight:400;font-size:12.5px;opacity:.85;margin-top:3px">'+escapeHtml(report.policy.statement)+'</div></div>';
+  const cc=$("#conflicts"); cc.innerHTML="";
+  (report.conflicts||[]).forEach(c=>{
+    const d=document.createElement("div"); d.className="conflict-card";
+    d.innerHTML='<h3>['+c.severity+'] '+escapeHtml(c.type)+' — '+escapeHtml(c.message)+'</h3>'+
+      (c.suggest&&c.suggest.length?'<ul>'+c.suggest.map(s=>'<li>'+escapeHtml(s)+'</li>').join("")+'</ul>':'');
+    cc.appendChild(d);
+  });
+}
+
+function renderKPIs(){
+  const s=report.summary, f=floorLimit(), t=tasteLimit();
+  const minCls=s.min_terminal_residual_mg_l<f?"bad":(s.min_terminal_residual_mg_l<f+0.05?"warn":"good");
+  const maxCls=s.max_terminal_residual_mg_l>t?"bad":(s.max_terminal_residual_mg_l>t-0.1?"warn":"good");
+  const thmCls=s.max_thm_ug_l>thmLimit()?"bad":(s.max_thm_ug_l>thmLimit()*0.8?"warn":"good");
+  const k=[
+    ["全天投氯总量",s.total_dose_kg_day,"kg/day","5 个投加点合计",""],
+    ["末梢最低余氯",s.min_terminal_residual_mg_l.toFixed(3),"mg/L",s.min_residual_node+" "+String(s.min_residual_hour).padStart(2,"0")+":00 · 下限 "+f,minCls],
+    ["末梢最高余氯",s.max_terminal_residual_mg_l.toFixed(3),"mg/L","味觉上限 "+t,maxCls],
+    ["THM 预测峰值",s.max_thm_ug_l.toFixed(1),"μg/L",s.max_thm_node+" "+String(s.max_thm_hour).padStart(2,"0")+":00 · 限值 "+thmLimit(),thmCls],
+    ["最大水龄",s.max_age_h.toFixed(1),"h","夜间低流量时段最长",""],
+    ["网络规模",s.node_count+" 节点 / "+s.pipe_count+" 管","",s.dose_point_count+" 投加点 · "+s.terminal_count+" 末梢",""],
+  ];
+  $("#kpis").innerHTML=k.map(([kk,v,u,sub,cls])=>
+    '<div class="kpi '+cls+'"><div class="k">'+kk+'</div><div class="v">'+v+' <span class="u">'+u+'</span></div><div class="sub2">'+escapeHtml(sub)+'</div></div>').join("");
+}
+
+/* ---------- 地图 ---------- */
+function buildProjection(nodes){
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  nodes.forEach(n=>{ if(n.x||n.y){minX=Math.min(minX,n.x);maxX=Math.max(maxX,n.x);minY=Math.min(minY,n.y);maxY=Math.max(maxY,n.y);} });
+  if(!isFinite(minX)){ minX=0;maxX=1000;minY=0;maxY=600; }
+  const pad=70, W=1000, H=640;
+  const sx=(W-2*pad)/Math.max(1,maxX-minX), sy=(H-2*pad)/Math.max(1,maxY-minY);
+  const s=Math.min(sx,sy);
+  const ox=(W-(maxX-minX)*s)/2 - minX*s;
+  const oy=(H-(maxY-minY)*s)/2 - minY*s;
+  return {p:(x,y)=>[x*s+ox, y*s+oy], s};
+}
+
+function renderMap(){
+  const svg=$("#map"); svg.innerHTML="";
+  const nodes=report.network.nodes, pipes=report.network.pipes;
+  proj=buildProjection(nodes);
+  const nodeById={}; nodes.forEach(n=>nodeById[n.id]=n);
+  const flowById={}; (report.hydraulics.pipes||[]).forEach(p=>flowById[p.id]=p);
+  // 管段
+  pipes.forEach(p=>{
+    const a=nodeById[p.from], b=nodeById[p.to]; if(!a||!b) return;
+    const [x1,y1]=proj.p(a.x||0,a.y||0), [x2,y2]=proj.p(b.x||0,b.y||0);
+    const fp=flowById[p.id];
+    const avgQ=fp?fp.avg_abs_flow_m3h:0;
+    const w=Math.max(2.2, Math.min(9, p.diameter_mm/90));
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",x1);line.setAttribute("y1",y1);line.setAttribute("x2",x2);line.setAttribute("y2",y2);
+    line.setAttribute("stroke-width",w);
+    line.setAttribute("class","pipe flow");
+    // 流量越大颜色越深（用 opacity 表达）
+    line.style.opacity=String(Math.min(0.85,0.18+avgQ/1400));
+    const t=document.createElementNS("http://www.w3.org/2000/svg","title");
+    t.textContent=p.id+" "+p.from+"→"+p.to+" · "+p.material+" DN"+p.diameter_mm+" L"+p.length_m+"m · 平均流量 "+(fp?fp.avg_abs_flow_m3h:"-")+" m³/h · 平均停留 "+(fp?fp.travel_avg_h:"-")+"h"+(fp&&fp.reverse_hours>0?" · 含反向流 "+fp.reverse_hours+"h":"");
+    line.appendChild(t);
+    svg.appendChild(line);
+  });
+  // 节点
+  nodes.forEach(n=>{
+    const [x,y]=proj.p(n.x||0,n.y||0);
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("transform","translate("+x+","+y+")");
+    const isSel=n.id===selectedNode;
+    if(n.dose_point){
+      const ring=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      ring.setAttribute("r",15); ring.setAttribute("fill","none"); ring.setAttribute("stroke",cv("--accent")); ring.setAttribute("stroke-width",2.5);
+      ring.setAttribute("class","node"+(isSel?" sel":""));
+      g.appendChild(ring);
+    }
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    const r=n.dose_point?9:(n.terminal?7:5.5);
+    c.setAttribute("r",r);
+    c.setAttribute("fill", n.dose_point?cv("--accent"):resColor(n.id));
+    c.setAttribute("stroke",cv("--panel")); c.setAttribute("stroke-width",1.5);
+    c.setAttribute("class","node"+(isSel?" sel":""));
+    c.dataset.id=n.id;
+    const title=document.createElementNS("http://www.w3.org/2000/svg","title");
+    title.textContent=n.id+" "+(n.name||"")+(n.dose_point?" · 投氯点":"")+(n.terminal?" · 末梢":"")+"\n最低余氯 "+(nodeMinResidual(n.id)??"-")+" mg/L · THM峰 "+(nodeMaxTHM(n.id)??"-")+" μg/L";
+    c.appendChild(title);
+    c.addEventListener("click",()=>{ selectedNode=n.id; renderMap(); renderNodeDetail(); });
+    c.addEventListener("mousemove",ev=>showTip(ev,n));
+    c.addEventListener("mouseleave",()=>{$("#mapTip").style.opacity=0;});
+    g.appendChild(c);
+    // 标签：投加点/末梢/选中点显示名称，其余显示 ID
+    const lbl=document.createElementNS("http://www.w3.org/2000/svg","text");
+    lbl.setAttribute("x",0); lbl.setAttribute("y", n.dose_point? -22 : -12);
+    lbl.setAttribute("text-anchor","middle");
+    lbl.setAttribute("class","lbl"+(n.dose_point?" dose":""));
+    lbl.textContent = n.dose_point ? (n.name||n.id) : (n.terminal||n.id===selectedNode ? n.id+" "+(n.name||"") : n.id);
+    g.appendChild(lbl);
+    svg.appendChild(g);
+  });
+}
+
+function showTip(ev,n){
+  const tip=$("#mapTip");
+  tip.innerHTML="<b>"+escapeHtml(n.id+" "+(n.name||""))+"</b>"+(n.dose_point?" · 投氯点":"")+(n.terminal?" · 末梢":"")+
+    "<br>全天最低余氯 "+(nodeMinResidual(n.id)?.toFixed(3)??"-")+" mg/L"+
+    "<br>最高余氯 "+(nodeMaxResidual(n.id)?.toFixed(3)??"-")+" mg/L"+
+    "<br>THM 峰值 "+(nodeMaxTHM(n.id)?.toFixed(1)??"-")+" μg/L";
+  const rect=$("#map").getBoundingClientRect();
+  tip.style.left=(ev.clientX-rect.left+14)+"px";
+  tip.style.top=(ev.clientY-rect.top+14)+"px";
+  tip.style.opacity=1;
+}
+
+/* ---------- 节点图表 ---------- */
+function lineChart(container, series, opts){
+  // series: [{label,color,points:[24 numbers],dash?}] ; opts:{ymin,ymax,limits:[{v,color,label}],unit,fmt}
+  const W=720,H=210,P={l:42,r:12,t:14,b:26};
+  const iw=W-P.l-P.r, ih=H-P.t-P.b;
+  let ymax=opts.ymax; if(ymax==null){ ymax=0; series.forEach(s=>s.points.forEach(v=>ymax=Math.max(ymax,v))); (opts.limits||[]).forEach(l=>ymax=Math.max(ymax,l.v)); ymax*=1.12; }
+  const ymin=opts.ymin??0;
+  const X=h=>P.l+h/23*iw;
+  const Y=v=>P.t+ih-(v-ymin)/Math.max(1e-9,ymax-ymin)*ih;
+  const Cline=cv("--line"), Cmuted=cv("--muted");
+  let svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'">';
+  // 网格 + y 刻度
+  for(let i=0;i<=4;i++){ const v=ymin+(ymax-ymin)*i/4, y=Y(v);
+    svg+='<line x1="'+P.l+'" y1="'+y+'" x2="'+(W-P.r)+'" y2="'+y+'" stroke="'+Cline+'" stroke-width="1"/>';
+    svg+='<text x="'+(P.l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+Cmuted+'">'+opts.fmt(v)+'</text>';
+  }
+  // x 刻度（每 3h）
+  for(let h=0;h<24;h+=3){ svg+='<text x="'+X(h)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="'+Cmuted+'">'+String(h).padStart(2,"0")+'</text>'; }
+  // 限值线
+  (opts.limits||[]).forEach(l=>{ const y=Y(l.v);
+    svg+='<line x1="'+P.l+'" y1="'+y+'" x2="'+(W-P.r)+'" y2="'+y+'" stroke="'+l.color+'" stroke-width="1.6" stroke-dasharray="6 4"/>';
+    svg+='<text x="'+(W-P.r-4)+'" y="'+(y-4)+'" text-anchor="end" font-size="11" font-weight="700" fill="'+l.color+'">'+escapeHtml(l.label)+' '+opts.fmt(l.v)+'</text>';
+  });
+  // 柱（可选）
+  if(opts.bars){ opts.bars.forEach((v,h)=>{ const x=X(h)-iw/24/2, bw=iw/24*0.62;
+    svg+='<rect x="'+x+'" y="'+Y(v)+'" width="'+bw+'" height="'+Math.max(0,P.t+ih-Y(v))+'" fill="'+(opts.barColor||cv("--chart3"))+'" opacity="0.55" rx="1"/>'; }); }
+  // 线
+  series.forEach(s=>{
+    const d=s.points.map((v,h)=>(h?"L":"M")+X(h).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+    svg+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2.2" '+(s.dash?'stroke-dasharray="5 4"':'')+'stroke-linejoin="round"/>';
+    s.points.forEach((v,h)=>{ if(h%3===0) svg+='<circle cx="'+X(h)+'" cy="'+Y(v)+'" r="2.6" fill="'+s.color+'"/>'; });
+  });
+  svg+='</svg>';
+  container.innerHTML=svg;
+}
+
+function renderNodeDetail(){
+  const id=selectedNode; if(!id||!report.node_series[id]) return;
+  const n=report.network.nodes.find(n=>n.id===id)||{};
+  const s=report.node_series[id];
+  const mins=s.map(h=>h.residual_min_mg_l), avgs=s.map(h=>h.residual_avg_mg_l), maxs=s.map(h=>h.residual_max_mg_l);
+  const thms=s.map(h=>h.thm_max_ug_l);
+  $("#nodeInfo").innerHTML="<b>"+escapeHtml(id+" "+(n.name||""))+"</b> · "+(n.type||"节点")+(n.dose_point?" · 投氯点":"")+(n.terminal?" · 末梢":"")+
+    " ｜ 全天最低 <b style='color:"+resColor(id)+"'>"+nodeMinResidual(id).toFixed(3)+"</b> mg/L · THM 峰 <b>"+nodeMaxTHM(id).toFixed(1)+"</b> μg/L · 最大水龄 "+Math.max(...s.map(h=>h.age_avg_h)).toFixed(1)+" h";
+  lineChart($("#resChart"),[
+    {label:"最低",color:cv("--bad"),points:mins},
+    {label:"平均",color:cv("--chart1"),points:avgs},
+    {label:"最高",color:cv("--chart2"),points:maxs,dash:true},
+  ],{limits:[{v:floorLimit(),color:cv("--ok"),label:"下限"},{v:tasteLimit(),color:cv("--warn"),label:"味觉上限"}],fmt:v=>v.toFixed(2)});
+  lineChart($("#thmChart"),[],{bars:thms,barColor:cv("--chart3"),limits:[{v:thmLimit(),color:cv("--bad"),label:"THM限值"}],ymax:Math.max(thmLimit()*1.25,...thms.map(v=>v*1.1)),fmt:v=>v.toFixed(0)});
+}
+
+/* ---------- 投药曲线与卡片 ---------- */
+function renderDoseChart(){
+  const plans=report.dosing_plan||[];
+  const series=plans.map((p,i)=>({label:p.id,color:paletteColor(i),points:p.dose_mg_l_24h}));
+  const maxD=Math.max(0.1,...plans.flatMap(p=>p.dose_mg_l_24h));
+  lineChart($("#doseChart"),series,{ymax:maxD*1.15,fmt:v=>v.toFixed(2)});
+  $("#doseLegend").innerHTML=plans.map((p,i)=>'<span><i style="background:'+PALETTE_HEX[i%PALETTE_HEX.length]+'"></i>'+escapeHtml(p.id+" "+p.name)+"（上限 "+p.max_mg_l+"）</span>").join("");
+  $("#planGrid").innerHTML=plans.map((p,i)=>{
+    const col=PALETTE_HEX[i%PALETTE_HEX.length];
+    const cells=p.dose_mg_l_24h.map((v,h)=>{
+      const op=Math.min(0.92, v/Math.max(0.01,p.max_mg_l)*0.9+0.05);
+      return '<div class="hc" title="'+p.id+' h'+h+' = '+v+' mg/L · '+p.mass_kg_h_24h[h]+' kg/h"><span class="bar" style="opacity:'+op.toFixed(2)+';background:'+col+'"></span><b>'+(v>=0.01?v.toFixed(2):"·")+'</b></div>';
+    }).join("");
+    return '<div class="plan-card"><h3><span>'+escapeHtml(p.id+" · "+p.name)+'</span><span style="color:var(--accent)">'+p.total_kg_day.toFixed(2)+' kg/d</span></h3>'+
+      '<div class="meta">节点 '+p.node_id+' · 单位 mg/L（00–23 时）· 悬停看 kg/h</div><div class="hourcells">'+cells+'</div></div>';
+  }).join("");
+}
+
+/* ---------- 表格 / 约束 / 杂项 ---------- */
+function renderTerminals(){
+  const tb=$("#termTable tbody"); tb.innerHTML="";
+  (report.terminals||[]).forEach(t=>{
+    const fCls=t.floor_margin_mg_l<0?"bad":(t.floor_margin_mg_l<0.05?"warn":"ok");
+    const tCls=t.taste_margin_mg_l<0?"bad":(t.taste_margin_mg_l<0.1?"warn":"ok");
+    const thCls=t.max_thm_ug_l>thmLimit()?"bad":(t.max_thm_ug_l>thmLimit()*0.8?"warn":"ok");
+    tb.insertAdjacentHTML("beforeend",
+      '<tr style="cursor:pointer" data-node="'+t.node_id+'"><td class="l"><b>'+t.node_id+'</b> '+escapeHtml(t.node_name||"")+'</td>'+
+      '<td><span class="tag '+fCls+'">'+t.min_residual_mg_l.toFixed(3)+'</span></td><td>'+String(t.min_at_hour).padStart(2,"0")+":00</td>"+
+      '<td>'+t.max_residual_mg_l.toFixed(3)+'</td><td><span class="tag '+thCls+'">'+t.max_thm_ug_l.toFixed(1)+'</span></td>'+
+      '<td>'+t.max_age_h.toFixed(1)+'h</td><td style="color:var(--'+(fCls==="ok"?"ok":fCls)+')">'+(t.floor_margin_mg_l>=0?"+":"")+t.floor_margin_mg_l.toFixed(3)+'</td>'+
+      '<td style="color:var(--'+(tCls==="ok"?"ok":tCls)+')">'+t.taste_margin_mg_l.toFixed(3)+'</td></tr>');
+  });
+  $$("#termTable tbody tr").forEach(tr=>tr.addEventListener("click",()=>{ selectedNode=tr.dataset.node; renderMap(); renderNodeDetail(); window.scrollTo({top:$("#map").getBoundingClientRect().top+window.scrollY-80,behavior:"smooth"}); }));
+}
+
+function renderConstraints(){
+  const ic={residual_floor:"🛡️",taste_ceiling:"👅",thm_limit:"🧪",dose_bounds:"⚙️"};
+  $("#constraints").innerHTML=(report.constraints||[]).map(c=>
+    '<div class="con"><div class="ic">'+(c.met?"✅":"❌")+'</div><div><div class="t">'+(ic[c.key]||"•")+' '+escapeHtml(c.name)+'</div>'+
+    '<div class="d">实际 '+c.actual+' '+c.unit+' ／ 限值 '+c.limit+' '+c.unit+(c.detail?"<br>"+escapeHtml(c.detail):"")+'</div></div></div>').join("");
+  const wl=$("#warnList");
+  const ws=report.warnings||[];
+  wl.innerHTML = ws.length? ws.map(w=>"<li>"+escapeHtml(w)+"</li>").join("") : '<li style="color:var(--ok);list-style:none">无告警</li>';
+  const o=report.optimizer;
+  $("#optInfo").textContent = o? ("搜索评估 "+o.sim_evaluations+" 次仿真 · "+o.search_passes+" 轮扫描 · 服务端耗时 "+(o.elapsed_ms/1000).toFixed(2)+" s · 最终目标值 "+o.final_objective.toFixed(2)+" · 硬带最大越界 "+o.final_band_max_mg_l.toFixed(4)+" mg/L") : "仿真评估模式（给定 doses）";
+}
+
+function renderMisc(){ /* 预留 */ }
+
+function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+</script>
+</body>
+</html>

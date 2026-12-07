@@ -1,0 +1,778 @@
+{
+  "name": "冲突情景：高TOC夏季水源与严格THM目标（检验取舍策略）",
+  "warmup_hours": 48,
+  "substep_hours": 0.25,
+  "water_temp_24h": [
+    26.0,
+    25.8,
+    25.6,
+    25.5,
+    25.5,
+    25.8,
+    26.2,
+    26.8,
+    27.5,
+    28.2,
+    28.8,
+    29.3,
+    29.6,
+    29.7,
+    29.6,
+    29.3,
+    28.9,
+    28.4,
+    27.9,
+    27.5,
+    27.1,
+    26.8,
+    26.5,
+    26.2
+  ],
+  "demand_pattern_24h": [
+    0.57,
+    0.52,
+    0.5,
+    0.49,
+    0.52,
+    0.65,
+    0.89,
+    1.2,
+    1.41,
+    1.35,
+    1.27,
+    1.2,
+    1.09,
+    1.02,
+    0.99,
+    1.02,
+    1.13,
+    1.3,
+    1.46,
+    1.44,
+    1.3,
+    1.09,
+    0.89,
+    0.71
+  ],
+  "toc_mg_l": 3.4,
+  "plant": {
+    "node_id": "N01",
+    "name": "第一水厂",
+    "flow_24h": [
+      551.2,
+      502.8,
+      483.5,
+      473.8,
+      502.8,
+      628.6,
+      860.6,
+      1160.4,
+      1363.5,
+      1305.5,
+      1228.1,
+      1160.4,
+      1054,
+      986.3,
+      957.3,
+      986.3,
+      1092.7,
+      1257.1,
+      1411.8,
+      1392.5,
+      1257.1,
+      1054,
+      860.6,
+      686.6
+    ],
+    "temp_24h": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "nodes": [
+    {
+      "id": "N01",
+      "name": "水厂出厂",
+      "type": "plant",
+      "x": 100,
+      "y": 800
+    },
+    {
+      "id": "N02",
+      "name": "西干枢纽",
+      "type": "junction",
+      "base_demand_m3h": 45,
+      "x": 450,
+      "y": 800
+    },
+    {
+      "id": "N03",
+      "name": "南环枢纽",
+      "type": "junction",
+      "base_demand_m3h": 55,
+      "x": 800,
+      "y": 800
+    },
+    {
+      "id": "N04",
+      "name": "南城节点",
+      "type": "demand",
+      "base_demand_m3h": 60,
+      "x": 800,
+      "y": 1150
+    },
+    {
+      "id": "N05",
+      "name": "南城末梢",
+      "type": "terminal",
+      "base_demand_m3h": 40,
+      "terminal": true,
+      "x": 800,
+      "y": 1450
+    },
+    {
+      "id": "N06",
+      "name": "东南加压站",
+      "type": "pump",
+      "base_demand_m3h": 25,
+      "x": 1150,
+      "y": 1150
+    },
+    {
+      "id": "N07",
+      "name": "东南枢纽",
+      "type": "junction",
+      "base_demand_m3h": 50,
+      "x": 1500,
+      "y": 1150
+    },
+    {
+      "id": "N08",
+      "name": "东南末梢一",
+      "type": "terminal",
+      "base_demand_m3h": 35,
+      "terminal": true,
+      "x": 1800,
+      "y": 1150
+    },
+    {
+      "id": "N09",
+      "name": "东南末梢二",
+      "type": "terminal",
+      "base_demand_m3h": 28,
+      "terminal": true,
+      "x": 1500,
+      "y": 1450
+    },
+    {
+      "id": "N10",
+      "name": "中环枢纽(补氯)",
+      "type": "junction",
+      "base_demand_m3h": 70,
+      "x": 1150,
+      "y": 800
+    },
+    {
+      "id": "N11",
+      "name": "东环加压站",
+      "type": "pump",
+      "base_demand_m3h": 35,
+      "x": 1500,
+      "y": 800
+    },
+    {
+      "id": "N12",
+      "name": "东城节点",
+      "type": "demand",
+      "base_demand_m3h": 55,
+      "x": 1850,
+      "y": 800
+    },
+    {
+      "id": "N13",
+      "name": "东北末梢",
+      "type": "terminal",
+      "base_demand_m3h": 30,
+      "terminal": true,
+      "x": 1850,
+      "y": 500
+    },
+    {
+      "id": "N14",
+      "name": "东南节点",
+      "type": "demand",
+      "base_demand_m3h": 35,
+      "x": 1850,
+      "y": 1050
+    },
+    {
+      "id": "N15",
+      "name": "东末梢",
+      "type": "terminal",
+      "base_demand_m3h": 22,
+      "terminal": true,
+      "x": 2100,
+      "y": 1050
+    },
+    {
+      "id": "N16",
+      "name": "北片枢纽",
+      "type": "junction",
+      "base_demand_m3h": 55,
+      "x": 450,
+      "y": 450
+    },
+    {
+      "id": "N17",
+      "name": "北环补氯点",
+      "type": "junction",
+      "base_demand_m3h": 45,
+      "x": 800,
+      "y": 450
+    },
+    {
+      "id": "N18",
+      "name": "北末梢一",
+      "type": "terminal",
+      "base_demand_m3h": 35,
+      "terminal": true,
+      "x": 800,
+      "y": 150
+    },
+    {
+      "id": "N19",
+      "name": "东北枢纽",
+      "type": "junction",
+      "base_demand_m3h": 45,
+      "x": 1150,
+      "y": 450
+    },
+    {
+      "id": "N20",
+      "name": "北末梢二",
+      "type": "terminal",
+      "base_demand_m3h": 28,
+      "terminal": true,
+      "x": 1150,
+      "y": 150
+    },
+    {
+      "id": "N21",
+      "name": "东北节点",
+      "type": "demand",
+      "base_demand_m3h": 40,
+      "x": 1500,
+      "y": 450
+    },
+    {
+      "id": "N22",
+      "name": "东北末梢三",
+      "type": "demand",
+      "base_demand_m3h": 32,
+      "x": 1500,
+      "y": 150
+    },
+    {
+      "id": "N23",
+      "name": "西南节点",
+      "type": "demand",
+      "base_demand_m3h": 30,
+      "x": 450,
+      "y": 1150
+    },
+    {
+      "id": "N24",
+      "name": "西南末梢",
+      "type": "terminal",
+      "base_demand_m3h": 22,
+      "terminal": true,
+      "x": 450,
+      "y": 1450
+    },
+    {
+      "id": "N25",
+      "name": "西北末梢",
+      "type": "terminal",
+      "base_demand_m3h": 30,
+      "terminal": true,
+      "x": 100,
+      "y": 450
+    },
+    {
+      "id": "N26",
+      "name": "最东末梢",
+      "type": "terminal",
+      "base_demand_m3h": 20,
+      "terminal": true,
+      "x": 1900,
+      "y": 150
+    }
+  ],
+  "pipes": [
+    {
+      "id": "P01",
+      "from": "N01",
+      "to": "N02",
+      "length_m": 350,
+      "diameter_mm": 700,
+      "material": "DI"
+    },
+    {
+      "id": "P02",
+      "from": "N02",
+      "to": "N03",
+      "length_m": 350,
+      "diameter_mm": 600,
+      "material": "DI"
+    },
+    {
+      "id": "P03",
+      "from": "N03",
+      "to": "N04",
+      "length_m": 350,
+      "diameter_mm": 400,
+      "material": "CI"
+    },
+    {
+      "id": "P04",
+      "from": "N04",
+      "to": "N05",
+      "length_m": 300,
+      "diameter_mm": 250,
+      "material": "CI"
+    },
+    {
+      "id": "P05",
+      "from": "N04",
+      "to": "N06",
+      "length_m": 350,
+      "diameter_mm": 350,
+      "material": "DI"
+    },
+    {
+      "id": "P06",
+      "from": "N06",
+      "to": "N07",
+      "length_m": 350,
+      "diameter_mm": 400,
+      "material": "DI"
+    },
+    {
+      "id": "P07",
+      "from": "N07",
+      "to": "N08",
+      "length_m": 300,
+      "diameter_mm": 300,
+      "material": "CI"
+    },
+    {
+      "id": "P08",
+      "from": "N07",
+      "to": "N09",
+      "length_m": 300,
+      "diameter_mm": 250,
+      "material": "PE"
+    },
+    {
+      "id": "P09",
+      "from": "N03",
+      "to": "N10",
+      "length_m": 350,
+      "diameter_mm": 600,
+      "material": "DI"
+    },
+    {
+      "id": "P10",
+      "from": "N10",
+      "to": "N11",
+      "length_m": 350,
+      "diameter_mm": 500,
+      "material": "DI"
+    },
+    {
+      "id": "P11",
+      "from": "N11",
+      "to": "N12",
+      "length_m": 350,
+      "diameter_mm": 450,
+      "material": "DI"
+    },
+    {
+      "id": "P12",
+      "from": "N12",
+      "to": "N13",
+      "length_m": 300,
+      "diameter_mm": 250,
+      "material": "CI"
+    },
+    {
+      "id": "P13",
+      "from": "N12",
+      "to": "N14",
+      "length_m": 250,
+      "diameter_mm": 250,
+      "material": "PE"
+    },
+    {
+      "id": "P14",
+      "from": "N14",
+      "to": "N15",
+      "length_m": 250,
+      "diameter_mm": 200,
+      "material": "PVC"
+    },
+    {
+      "id": "P15",
+      "from": "N02",
+      "to": "N16",
+      "length_m": 350,
+      "diameter_mm": 500,
+      "material": "DI"
+    },
+    {
+      "id": "P16",
+      "from": "N16",
+      "to": "N17",
+      "length_m": 350,
+      "diameter_mm": 400,
+      "material": "DI"
+    },
+    {
+      "id": "P17",
+      "from": "N17",
+      "to": "N18",
+      "length_m": 300,
+      "diameter_mm": 300,
+      "material": "CI"
+    },
+    {
+      "id": "P18",
+      "from": "N17",
+      "to": "N19",
+      "length_m": 350,
+      "diameter_mm": 400,
+      "material": "DI"
+    },
+    {
+      "id": "P19",
+      "from": "N19",
+      "to": "N20",
+      "length_m": 300,
+      "diameter_mm": 200,
+      "material": "CI"
+    },
+    {
+      "id": "P20",
+      "from": "N19",
+      "to": "N21",
+      "length_m": 350,
+      "diameter_mm": 350,
+      "material": "DI"
+    },
+    {
+      "id": "P21",
+      "from": "N21",
+      "to": "N22",
+      "length_m": 300,
+      "diameter_mm": 250,
+      "material": "PE"
+    },
+    {
+      "id": "P22",
+      "from": "N10",
+      "to": "N06",
+      "length_m": 350,
+      "diameter_mm": 400,
+      "material": "DI"
+    },
+    {
+      "id": "P23",
+      "from": "N03",
+      "to": "N17",
+      "length_m": 350,
+      "diameter_mm": 350,
+      "material": "DI"
+    },
+    {
+      "id": "P24",
+      "from": "N11",
+      "to": "N07",
+      "length_m": 350,
+      "diameter_mm": 350,
+      "material": "DI"
+    },
+    {
+      "id": "P25",
+      "from": "N11",
+      "to": "N21",
+      "length_m": 350,
+      "diameter_mm": 400,
+      "material": "DI"
+    },
+    {
+      "id": "P26",
+      "from": "N21",
+      "to": "N13",
+      "length_m": 360,
+      "diameter_mm": 250,
+      "material": "PE"
+    },
+    {
+      "id": "P27",
+      "from": "N07",
+      "to": "N14",
+      "length_m": 364,
+      "diameter_mm": 250,
+      "material": "PE"
+    },
+    {
+      "id": "P28",
+      "from": "N02",
+      "to": "N23",
+      "length_m": 350,
+      "diameter_mm": 250,
+      "material": "CI"
+    },
+    {
+      "id": "P29",
+      "from": "N23",
+      "to": "N24",
+      "length_m": 300,
+      "diameter_mm": 150,
+      "material": "CI"
+    },
+    {
+      "id": "P30",
+      "from": "N16",
+      "to": "N25",
+      "length_m": 350,
+      "diameter_mm": 250,
+      "material": "CI"
+    },
+    {
+      "id": "P31",
+      "from": "N22",
+      "to": "N26",
+      "length_m": 400,
+      "diameter_mm": 150,
+      "material": "PE"
+    }
+  ],
+  "pump_stations": [
+    {
+      "id": "PS-SE",
+      "name": "东南加压泵站",
+      "node_id": "N06",
+      "pipe_id": "P06",
+      "flow_24h": [
+        122.5,
+        111.8,
+        107.5,
+        105.4,
+        111.8,
+        139.8,
+        191.4,
+        258,
+        303.2,
+        290.3,
+        273.1,
+        258,
+        234.4,
+        219.3,
+        212.9,
+        219.3,
+        243,
+        279.5,
+        313.9,
+        309.6,
+        279.5,
+        234.4,
+        191.4,
+        152.7
+      ],
+      "temp_24h": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "PS-E",
+      "name": "东环加压泵站",
+      "node_id": "N11",
+      "pipe_id": "P11",
+      "flow_24h": [
+        145.4,
+        132.6,
+        127.5,
+        125,
+        132.6,
+        165.8,
+        227,
+        306,
+        359.5,
+        344.3,
+        323.9,
+        306,
+        278,
+        260.1,
+        252.5,
+        260.1,
+        288.2,
+        331.5,
+        372.3,
+        367.2,
+        331.5,
+        278,
+        227,
+        181
+      ],
+      "temp_24h": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "dose_points": [
+    {
+      "id": "DP-PLANT",
+      "node_id": "N01",
+      "name": "水厂出厂投氯",
+      "kind": "plant",
+      "max_mg_l": 3
+    },
+    {
+      "id": "DP-SE",
+      "node_id": "N06",
+      "name": "东南加压站补氯",
+      "kind": "booster",
+      "max_mg_l": 2
+    },
+    {
+      "id": "DP-E",
+      "node_id": "N11",
+      "name": "东环加压站补氯",
+      "kind": "booster",
+      "max_mg_l": 2
+    },
+    {
+      "id": "DP-N",
+      "node_id": "N17",
+      "name": "北环枢纽补氯",
+      "kind": "booster",
+      "max_mg_l": 1.5
+    },
+    {
+      "id": "DP-C",
+      "node_id": "N10",
+      "name": "中环枢纽补氯",
+      "kind": "booster",
+      "max_mg_l": 1.5
+    }
+  ],
+  "quality": {
+    "residual_min_mg_l": 0.2,
+    "regulatory_min_mg_l": 0.05,
+    "taste_max_mg_l": 0.6,
+    "plant_max_mg_l": 4,
+    "thm_limit_ug_l": 30
+  },
+  "decay": {
+    "bulk_k20_1h": 0.06,
+    "q10_decay": 1.8,
+    "t_ref_c": 20,
+    "wall_kw_m_h": {
+      "ASBESTOS": 0.006,
+      "CAST_IRON": 0.01,
+      "CI": 0.01,
+      "CONCRETE": 0.0022,
+      "DI": 0.0035,
+      "DUCTILE": 0.0035,
+      "HDPE": 0.0012,
+      "OLD_CI": 0.016,
+      "PE": 0.0012,
+      "PE100": 0.0012,
+      "PVC": 0.001,
+      "RC": 0.0022,
+      "STEEL": 0.0045
+    }
+  },
+  "dbp": {
+    "k": 3.4,
+    "toc_exp": 1.1,
+    "dose_exp": 1,
+    "time_exp": 0.45,
+    "q10": 1.7,
+    "t_ref_c": 20
+  },
+  "optimize": {
+    "floor_margin_mg_l": 0.01,
+    "taste_margin_mg_l": 0.05,
+    "max_evals": 5000
+  }
+}
